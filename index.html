@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Picker | Logistics Intelligence Layer</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2300b8eb'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Arial'%3EP%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --celeste-100: #c6f3ff;
+            --celeste-200: #81e4ff;
+            --celeste-300: #31caf5;
+            --celeste-500: #00b8eb;
+            --celeste-800: #0099c4;
+            --azul-oscuro-100: #6d7daa;
+            --azul-oscuro-300: #4a5b88;
+            --azul-oscuro-500: #314374;
+            --azul-oscuro-800: #1d3167;
+            --azul-oscuro-900: #111f46;
+            --azul-500: #008cff;
+            --verde-500: #00c589;
+            --verde-300: #2cd5a2;
+            --verde-100: #b7ffe9;
+            --morado-500: #646eff;
+            --neutral-100: #eff7ff;
+            --neutral-200: #d2e8ff;
+            --neutral-300: #b3d5f9;
+            --neutral-500: #92b3d6;
+            --rojo-soft: #ff6b8a;
+            --rojo-bg: #fff0f3;
+            --amarillo: #ffc634;
+            --naranja: #ff8c42;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--azul-oscuro-900);
+            overflow: hidden;
+            -webkit-text-size-adjust: 100%;
+            color: var(--azul-oscuro-500);
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--celeste-500), var(--verde-500));
+            z-index: 200;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 48px 60px 88px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .slide:active { cursor: grabbing; }
+        .slide.active { opacity: 1; transform: translateX(0); }
+        .slide.prev { transform: translateX(-100%); }
+
+        /* ==============================
+           COVER / DIVIDER SLIDES
+           ============================== */
+        .slide-cover {
+            background: linear-gradient(135deg, var(--azul-oscuro-900) 0%, var(--azul-oscuro-800) 40%, var(--celeste-800) 100%);
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .slide-divider {
+            background: linear-gradient(135deg, var(--azul-oscuro-900) 0%, var(--azul-oscuro-800) 50%, var(--celeste-800) 100%);
+            justify-content: center;
+            text-align: center;
+            padding: 60px;
+        }
+
+        .cover-audit {
+            font-size: 1.15rem;
+            color: rgba(255,255,255,0.5);
+            font-weight: 500;
+            font-style: italic;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.8s ease-out both;
+        }
+
+        .cover-negation {
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: white;
+            line-height: 1.15;
+            margin-bottom: 12px;
+            animation: fadeInUp 0.8s ease-out 0.15s both;
+        }
+
+        .cover-negation .underline {
+            text-decoration: underline;
+            text-decoration-color: var(--celeste-500);
+            text-underline-offset: 6px;
+        }
+
+        .cover-transition {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--celeste-300);
+            margin-top: 32px;
+            animation: fadeInUp 0.8s ease-out 0.35s both;
+        }
+
+        .cover-divider {
+            width: 120px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--celeste-500), var(--verde-500));
+            margin: 24px auto;
+            animation: scaleIn 0.6s ease-out 0.5s both;
+        }
+
+        .cover-logo-section {
+            animation: fadeInUp 0.8s ease-out both;
+        }
+
+        .picker-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 24px;
+            display: block;
+        }
+
+        .layer-title {
+            font-size: 3.6rem;
+            font-weight: 900;
+            color: white;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .layer-subtitle {
+            font-size: 1.3rem;
+            color: rgba(255,255,255,0.7);
+            font-weight: 400;
+            margin-top: 16px;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        .layer-badge {
+            display: inline-block;
+            margin-top: 32px;
+            padding: 12px 32px;
+            border-radius: 30px;
+            background: rgba(0, 184, 235, 0.15);
+            border: 1px solid rgba(0, 184, 235, 0.4);
+            color: var(--celeste-300);
+            font-size: 0.95rem;
+            font-weight: 600;
+            animation: fadeInUp 0.8s ease-out 0.6s both;
+        }
+
+        /* ==============================
+           CONTENT SLIDES
+           ============================== */
+        .slide-content {
+            background: white;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slide-inner {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .slide-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 28px;
+            width: 100%;
+        }
+
+        .slide-header .accent {
+            width: 4px;
+            height: 44px;
+            background: var(--celeste-500);
+            margin-right: 16px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .slide-header h2 {
+            font-size: 1.8rem;
+            color: var(--azul-oscuro-800);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        /* ==============================
+           SLIDE 3: BOTTLENECK
+           ============================== */
+        .bottleneck-container {
+            display: flex;
+            align-items: center;
+            gap: 48px;
+        }
+
+        .bottleneck-visual {
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .funnel-svg { width: 100%; max-width: 520px; }
+
+        .bottleneck-text { flex: 1; }
+
+        .label-emotion {
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 12px;
+        }
+
+        .label-emotion.pain { color: var(--rojo-soft); }
+        .label-emotion.warning { color: var(--naranja); }
+        .label-emotion.danger { color: var(--rojo-soft); }
+        .label-emotion.success { color: var(--verde-500); }
+        .label-emotion.neutral { color: var(--azul-oscuro-100); }
+
+        .bottleneck-text p {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: var(--azul-oscuro-300);
+            margin-bottom: 16px;
+        }
+
+        .systems-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tag {
+            padding: 6px 16px;
+            background: var(--neutral-100);
+            border: 1px solid var(--neutral-300);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--azul-oscuro-300);
+        }
+
+        .highlight-box {
+            padding: 16px 20px;
+            border-radius: 0 12px 12px 0;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--azul-oscuro-500);
+            line-height: 1.5;
+        }
+
+        .highlight-box.pain {
+            background: var(--rojo-bg);
+            border-left: 4px solid var(--rojo-soft);
+        }
+
+        /* ==============================
+           SLIDE 4: SWITCH
+           ============================== */
+        .switch-container {
+            display: flex;
+            align-items: center;
+            gap: 48px;
+        }
+
+        .switch-visual {
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .switch-text { flex: 1; }
+
+        .switch-text .big-text {
+            font-size: 2.4rem;
+            font-weight: 900;
+            color: var(--azul-oscuro-800);
+            line-height: 1.15;
+            margin-bottom: 12px;
+        }
+
+        .switch-text .big-text .celeste { color: var(--celeste-500); }
+
+        .switch-text .sub-text {
+            font-size: 1rem;
+            color: var(--azul-oscuro-100);
+            font-weight: 500;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .switch-kpis {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .switch-kpi {
+            background: var(--neutral-100);
+            border-radius: 12px;
+            padding: 16px 20px;
+            text-align: center;
+        }
+
+        .switch-kpi .num {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--celeste-500);
+        }
+
+        .switch-kpi .lbl {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--azul-oscuro-100);
+            margin-top: 2px;
+        }
+
+        .switch-quote {
+            margin-top: 20px;
+            font-size: 0.88rem;
+            color: var(--azul-oscuro-300);
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        /* ==============================
+           SLIDE 5: D2C TRIANGLE
+           ============================== */
+        .d2c-container {
+            display: flex;
+            align-items: center;
+            gap: 48px;
+        }
+
+        .d2c-visual {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .triangle-svg { width: 100%; max-width: 400px; }
+
+        .d2c-details { flex: 1; }
+
+        .d2c-item {
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            border-left: 4px solid var(--celeste-500);
+            background: var(--neutral-100);
+        }
+
+        .d2c-item h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--azul-oscuro-800);
+            margin-bottom: 6px;
+        }
+
+        .d2c-item p {
+            font-size: 0.88rem;
+            color: var(--azul-oscuro-100);
+            line-height: 1.5;
+        }
+
+        .d2c-item.green { border-left-color: var(--verde-500); }
+        .d2c-item.purple { border-left-color: var(--morado-500); }
+
+        /* ==============================
+           DIVIDER
+           ============================== */
+        .divider-title {
+            font-size: 3rem;
+            font-weight: 900;
+            color: white;
+            line-height: 1.15;
+            animation: fadeInUp 0.8s ease-out both;
+        }
+
+        .divider-subtitle {
+            font-size: 1.15rem;
+            color: rgba(255,255,255,0.6);
+            margin-top: 16px;
+            font-weight: 400;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .divider-line {
+            width: 80px;
+            height: 3px;
+            background: var(--celeste-500);
+            margin: 24px auto 0;
+            animation: scaleIn 0.6s ease-out 0.4s both;
+        }
+
+        /* ==============================
+           CHART SLIDES (7-11)
+           ============================== */
+        .chart-layout {
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+        }
+
+        .chart-area {
+            flex: 1.3;
+            position: relative;
+        }
+
+        .chart-info { flex: 1; }
+
+        .scatter-chart {
+            width: 100%;
+            aspect-ratio: 1.3;
+            position: relative;
+            border-left: 2px solid var(--azul-oscuro-300);
+            border-bottom: 2px solid var(--azul-oscuro-300);
+            background: white;
+            overflow: hidden;
+        }
+
+        /* Grid lines */
+        .grid-line {
+            position: absolute;
+            background: var(--neutral-200);
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        .grid-line.visible { opacity: 1; }
+
+        .grid-line.horizontal {
+            left: 0;
+            height: 1px;
+            width: 0;
+            transition: opacity 0.4s ease, width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .grid-line.horizontal.visible { width: 100%; opacity: 1; }
+
+        .grid-line.vertical {
+            bottom: 0;
+            width: 1px;
+            height: 0;
+            transition: opacity 0.4s ease, height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .grid-line.vertical.visible { height: 100%; opacity: 1; }
+
+        .scatter-chart .y-label {
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%) rotate(-90deg);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--azul-oscuro-100);
+            white-space: nowrap;
+            letter-spacing: 0.04em;
+        }
+
+        .scatter-chart .x-label {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--azul-oscuro-100);
+            letter-spacing: 0.04em;
+        }
+
+        .scatter-chart .axis-val {
+            position: absolute;
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--azul-oscuro-100);
+        }
+
+        .axis-val.y-top { top: 2px; left: -48px; }
+        .axis-val.y-mid { top: 33%; left: -42px; }
+        .axis-val.y-bot { bottom: -2px; left: -42px; }
+        .axis-val.x-left { bottom: -22px; left: 0; }
+        .axis-val.x-right { bottom: -22px; right: 0; }
+
+        /* Zones */
+        .zone {
+            position: absolute;
+            border-radius: 12px;
+            opacity: 0;
+            transform: scale(0.92);
+            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .zone.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .zone-3pl {
+            left: 5%;
+            bottom: 20%;
+            width: 30%;
+            height: 30%;
+            background: rgba(255, 140, 66, 0.1);
+            border: 2px dashed rgba(255, 140, 66, 0.35);
+        }
+
+        .zone-fleet {
+            right: 10%;
+            top: 2%;
+            width: 28%;
+            height: 28%;
+            background: rgba(255, 107, 138, 0.1);
+            border: 2px dashed rgba(255, 107, 138, 0.35);
+        }
+
+        .zone-picker {
+            left: 22%;
+            top: 3%;
+            width: 30%;
+            height: 32%;
+            background: rgba(0, 197, 137, 0.1);
+            border: 2px solid rgba(0, 197, 137, 0.4);
+        }
+
+        /* Desaturated zones on Picker slide */
+        .zone.faded {
+            opacity: 0.3 !important;
+            filter: grayscale(0.5);
+        }
+
+        /* Data points */
+        .data-point {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            transform: translate(-50%, 50%) scale(0);
+            opacity: 0;
+            transition: none;
+            z-index: 5;
+        }
+
+        .data-point.visible {
+            opacity: 1;
+            animation: dropBounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .data-point.faded { opacity: 0.3 !important; filter: grayscale(0.5); }
+
+        .data-point-label {
+            position: absolute;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+            transform: translate(-50%, 0);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 6;
+            line-height: 1.3;
+        }
+
+        .data-point-label.visible { opacity: 1; }
+        .data-point-label.faded { opacity: 0.2 !important; }
+
+        .point-3pl {
+            background: var(--naranja);
+            box-shadow: 0 0 0 4px rgba(255, 140, 66, 0.25);
+            left: 12%;
+            bottom: 33%;
+        }
+
+        .label-3pl {
+            left: 20%;
+            bottom: 38%;
+            color: var(--naranja);
+        }
+
+        .point-fleet {
+            background: var(--rojo-soft);
+            box-shadow: 0 0 0 4px rgba(255, 107, 138, 0.25);
+            left: 62%;
+            bottom: 92%;
+        }
+
+        .label-fleet {
+            left: 72%;
+            bottom: 86%;
+            color: var(--rojo-soft);
+        }
+
+        .point-picker {
+            background: var(--verde-500);
+            box-shadow: 0 0 0 6px rgba(0, 197, 137, 0.25);
+            left: 25%;
+            bottom: 86%;
+            width: 22px;
+            height: 22px;
+        }
+
+        .label-picker {
+            left: 37%;
+            bottom: 84%;
+            color: var(--verde-500);
+            font-size: 0.82rem !important;
+        }
+
+        /* Ping-pong arrow for dilema */
+        .arrow-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 4;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        .arrow-svg.visible { opacity: 1; }
+
+        .ping-pong-dot {
+            fill: var(--azul-oscuro-100);
+            opacity: 0;
+        }
+
+        .ping-pong-dot.animate {
+            opacity: 1;
+            animation: pingPong 2.5s ease-in-out infinite;
+        }
+
+        /* Chart info panel */
+        .chart-info h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--azul-oscuro-800);
+            margin-bottom: 16px;
+            line-height: 1.3;
+        }
+
+        .chart-info ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .chart-info ul li {
+            font-size: 0.9rem;
+            color: var(--azul-oscuro-300);
+            line-height: 1.6;
+            padding-left: 20px;
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .chart-info ul li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 9px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: 2px solid var(--celeste-500);
+        }
+
+        .chart-info ul li.warning::before { border-color: var(--naranja); }
+        .chart-info ul li.danger::before { border-color: var(--rojo-soft); }
+        .chart-info ul li.success::before { border-color: var(--verde-500); }
+
+        .callout {
+            margin-top: 20px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .callout.warning-box {
+            background: #fff8f0;
+            border-left: 4px solid var(--naranja);
+            color: var(--azul-oscuro-500);
+        }
+
+        .callout.danger-box {
+            background: var(--rojo-bg);
+            border-left: 4px solid var(--rojo-soft);
+            color: var(--azul-oscuro-500);
+        }
+
+        .callout.success-box {
+            background: rgba(0, 197, 137, 0.08);
+            border-left: 4px solid var(--verde-500);
+            color: var(--azul-oscuro-500);
+        }
+
+        .axis-defs {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .axis-def {
+            flex: 1;
+            background: var(--neutral-100);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        .axis-def .def-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--azul-oscuro-800);
+            margin-bottom: 4px;
+        }
+
+        .axis-def .def-text {
+            font-size: 0.73rem;
+            color: var(--azul-oscuro-100);
+            line-height: 1.4;
+        }
+
+        .dilema-arrows {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .dilema-arrow {
+            flex: 1;
+            padding: 14px 16px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .dilema-arrow.ab {
+            background: rgba(255, 140, 66, 0.1);
+            color: var(--naranja);
+        }
+
+        .dilema-arrow.ba {
+            background: rgba(255, 107, 138, 0.1);
+            color: var(--rojo-soft);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: var(--neutral-100);
+            border-radius: 10px;
+        }
+
+        .feature-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+            font-weight: 800;
+        }
+
+        .feature-icon.celeste { background: rgba(0, 184, 235, 0.15); color: var(--celeste-500); }
+        .feature-icon.verde { background: rgba(0, 197, 137, 0.15); color: var(--verde-500); }
+        .feature-icon.morado { background: rgba(100, 110, 255, 0.15); color: var(--morado-500); }
+        .feature-icon.azul { background: rgba(0, 140, 255, 0.15); color: var(--azul-500); }
+
+        .feature-item .f-text {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--azul-oscuro-500);
+        }
+
+        /* Case study callout */
+        .case-study {
+            margin-top: 14px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(0, 197, 137, 0.06), rgba(0, 184, 235, 0.06));
+            border: 1px solid rgba(0, 197, 137, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .case-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--verde-500);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .case-text {
+            font-size: 0.88rem;
+            color: var(--azul-oscuro-500);
+            line-height: 1.5;
+        }
+
+        .case-text strong { color: var(--verde-500); }
+
+        /* ==============================
+           SLIDE 12: CTA
+           ============================== */
+        .slide-cta {
+            background: linear-gradient(135deg, var(--azul-oscuro-900) 0%, var(--azul-oscuro-800) 40%, #0a2a50 100%);
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .cta-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--verde-300);
+            margin-bottom: 16px;
+            animation: fadeInUp 0.8s ease-out both;
+        }
+
+        .cta-title {
+            font-size: 2.4rem;
+            font-weight: 900;
+            color: white;
+            line-height: 1.2;
+            margin-bottom: 32px;
+            animation: fadeInUp 0.8s ease-out 0.15s both;
+        }
+
+        .roi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 780px;
+            margin: 0 auto 36px;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+        }
+
+        .roi-card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 24px 16px;
+        }
+
+        .roi-card .orders {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--celeste-300);
+            letter-spacing: 0.04em;
+            margin-bottom: 8px;
+        }
+
+        .roi-card .saving {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--verde-300);
+            margin-bottom: 4px;
+        }
+
+        .roi-card .period {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .cta-loss {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 32px;
+            animation: fadeInUp 0.8s ease-out 0.45s both;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+
+        .cta-loss strong { color: var(--amarillo); font-weight: 700; }
+
+        .cta-differentiator {
+            font-size: 1.05rem;
+            color: rgba(255,255,255,0.85);
+            font-weight: 600;
+            margin-bottom: 28px;
+            animation: fadeInUp 0.8s ease-out 0.5s both;
+            font-style: italic;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--verde-500);
+            color: white;
+            text-decoration: none;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease-out 0.6s both;
+        }
+
+        .cta-button:hover {
+            background: var(--verde-300);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 197, 137, 0.3);
+        }
+
+        .cta-button svg { width: 24px; height: 24px; fill: white; }
+
+        .cta-badge {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.4);
+            animation: fadeInUp 0.8s ease-out 0.75s both;
+        }
+
+        .cta-social-proof {
+            margin-top: 12px;
+            font-size: 0.88rem;
+            color: rgba(255,255,255,0.45);
+            animation: fadeInUp 0.8s ease-out 0.85s both;
+        }
+
+        /* ==============================
+           NAVIGATION
+           ============================== */
+        .nav-controls {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(17, 31, 70, 0.8);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: var(--celeste-500);
+            border-color: var(--celeste-500);
+        }
+
+        .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .slide-dots {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 100;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: var(--celeste-500);
+            transform: scale(1.3);
+        }
+
+        .slide-number {
+            position: fixed;
+            top: 16px;
+            right: 24px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.5);
+            z-index: 100;
+        }
+
+        .keyboard-hint {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(17, 31, 70, 0.9);
+            color: rgba(255,255,255,0.7);
+            padding: 10px 24px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 100;
+            white-space: nowrap;
+            backdrop-filter: blur(8px);
+        }
+
+        .keyboard-hint.show { opacity: 1; }
+
+        /* ==============================
+           ANIMATIONS
+           ============================== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scaleX(0); }
+            to { opacity: 1; transform: scaleX(1); }
+        }
+
+        @keyframes dropBounce {
+            0% { opacity: 0; transform: translate(-50%, -200%) scale(0.5); }
+            60% { opacity: 1; transform: translate(-50%, 60%) scale(1.1); }
+            80% { transform: translate(-50%, 45%) scale(0.95); }
+            100% { opacity: 1; transform: translate(-50%, 50%) scale(1); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 6px rgba(0, 197, 137, 0.25); }
+            50% { box-shadow: 0 0 0 12px rgba(0, 197, 137, 0.15), 0 0 20px rgba(0, 197, 137, 0.1); }
+        }
+
+        .data-point.picker-glow.visible {
+            animation: dropBounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+                       pulseGlow 2s ease-in-out 0.7s infinite;
+        }
+
+        @keyframes pingPong {
+            0%, 100% { transform: translate(0, 0); opacity: 0.8; }
+            5% { opacity: 1; }
+            48% { transform: translate(var(--dx), var(--dy)); opacity: 1; }
+            52% { transform: translate(var(--dx), var(--dy)); opacity: 0.6; }
+            95% { opacity: 1; }
+        }
+
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==============================
+           RESPONSIVE
+           ============================== */
+        @media (max-width: 900px) {
+            .slide { padding: 36px 24px 88px; }
+            .cover-negation { font-size: 2.2rem; }
+            .layer-title { font-size: 2.4rem; }
+            .bottleneck-container,
+            .d2c-container,
+            .chart-layout { flex-direction: column; gap: 24px; }
+            .chart-area { width: 100%; }
+            .scatter-chart { aspect-ratio: 1.1; }
+            .switch-container { flex-direction: column; gap: 24px; }
+            .switch-text .big-text { font-size: 2rem; }
+            .roi-grid { grid-template-columns: 1fr; max-width: 280px; }
+            .cta-title { font-size: 1.6rem; }
+            .features-grid { grid-template-columns: 1fr; }
+            .divider-title { font-size: 2rem; }
+            .slide-header h2 { font-size: 1.3rem; }
+            .axis-defs { flex-direction: column; }
+            .dilema-arrows { flex-direction: column; }
+        }
+
+        @media (max-width: 600px) {
+            .slide { padding: 28px 18px 80px; }
+            .cover-negation { font-size: 1.7rem; }
+            .layer-title { font-size: 1.8rem; }
+            .nav-btn { width: 40px; height: 40px; }
+            .switch-kpis { gap: 8px; }
+            .switch-kpi { padding: 12px 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="presentation">
+
+        <!-- ============ SLIDE 1: ACCUSATION AUDIT ============ -->
+        <div class="slide slide-cover active" data-slide="1">
+            <div class="cover-audit">"Probablemente piensas que somos otro servicio de delivery..."</div>
+            <div class="cover-negation"><span class="underline">NO</span> somos una empresa<br>de delivery.</div>
+            <div class="cover-transition">... somos:</div>
+        </div>
+
+        <!-- ============ SLIDE 2: LOGISTICS INTELLIGENCE LAYER ============ -->
+        <div class="slide slide-divider" data-slide="2">
+            <div class="cover-logo-section">
+                <svg class="picker-icon" viewBox="0 0 80 80" fill="none">
+                    <rect x="12" y="8" width="42" height="42" rx="12" stroke="white" stroke-width="3.5" fill="none"/>
+                    <line x1="33" y1="16" x2="33" y2="36" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="33" cy="38" r="3" fill="var(--celeste-300)"/>
+                    <path d="M12 38 Q12 56 28 62 L28 72" stroke="white" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    <circle cx="28" cy="74" r="3" fill="var(--celeste-300)"/>
+                </svg>
+            </div>
+            <div class="layer-title">LOGISTICS<br>INTELLIGENCE<br>LAYER</div>
+            <div class="cover-divider"></div>
+            <div class="layer-subtitle">El Brain Stack de tu Log&iacute;stica</div>
+            <div class="layer-badge">900+ negocios en 7 pa&iacute;ses</div>
+        </div>
+
+        <!-- ============ SLIDE 3: BOTTLENECK ============ -->
+        <div class="slide slide-content" data-slide="3">
+            <div class="slide-inner">
+                <div class="slide-header">
+                    <div class="accent"></div>
+                    <h2>&iquest;Suena familiar?</h2>
+                </div>
+                <div class="bottleneck-container">
+                    <div class="bottleneck-visual">
+                        <svg class="funnel-svg" viewBox="0 0 500 340" fill="none">
+                            <!-- Ordenes entrando (circulos arriba) -->
+                            <circle cx="120" cy="18" r="7" fill="var(--celeste-300)" opacity="0.8"/>
+                            <circle cx="175" cy="14" r="7" fill="var(--celeste-300)" opacity="0.7"/>
+                            <circle cx="230" cy="18" r="7" fill="var(--celeste-300)" opacity="0.8"/>
+                            <circle cx="270" cy="14" r="7" fill="var(--celeste-300)" opacity="0.7"/>
+                            <circle cx="325" cy="18" r="7" fill="var(--celeste-300)" opacity="0.8"/>
+                            <circle cx="380" cy="14" r="7" fill="var(--celeste-300)" opacity="0.7"/>
+                            <text x="250" y="18" text-anchor="middle" font-size="9" font-weight="700" fill="var(--azul-oscuro-100)" font-family="Montserrat" opacity="0.6">DEMANDA POTENCIAL</text>
+
+                            <!-- Parte superior del embudo (ancha, fluida) -->
+                            <path d="M60 35 C60 35, 60 38, 60 42 L60 80 C60 80, 120 95, 210 100 L290 100 C380 95, 440 80, 440 80 L440 42 C440 38, 440 35, 440 35 Z" fill="var(--neutral-100)" stroke="var(--neutral-300)" stroke-width="1.5"/>
+                            <text x="250" y="72" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--azul-oscuro-300)" font-family="Montserrat">E-commerce | WhatsApp | POS | Apps</text>
+
+                            <!-- Transicion hacia cuello de botella -->
+                            <path d="M210 100 C210 100, 195 115, 195 130 L195 140 C195 145, 200 148, 210 150 L290 150 C300 148, 305 145, 305 140 L305 130 C305 115, 290 100, 290 100" fill="rgba(255, 107, 138, 0.08)" stroke="var(--rojo-soft)" stroke-width="1" stroke-dasharray="4 3" opacity="0.6"/>
+
+                            <!-- CUELLO DE BOTELLA (zona roja estrecha) -->
+                            <rect x="195" y="150" width="110" height="55" rx="6" fill="rgba(255, 107, 138, 0.12)" stroke="var(--rojo-soft)" stroke-width="2.5"/>
+                            <text x="250" y="173" text-anchor="middle" font-size="10" font-weight="800" fill="var(--rojo-soft)" font-family="Montserrat" letter-spacing="0.05em">LOG&Iacute;STICA</text>
+                            <text x="250" y="191" text-anchor="middle" font-size="10" font-weight="800" fill="var(--rojo-soft)" font-family="Montserrat" letter-spacing="0.05em">MANUAL</text>
+
+                            <!-- Ordenes acumulandose / rebotando en el cuello -->
+                            <circle cx="175" cy="125" r="6" fill="var(--rojo-soft)" opacity="0.35"/>
+                            <circle cx="160" cy="140" r="5" fill="var(--rojo-soft)" opacity="0.25"/>
+                            <circle cx="330" cy="128" r="6" fill="var(--rojo-soft)" opacity="0.35"/>
+                            <circle cx="340" cy="145" r="5" fill="var(--rojo-soft)" opacity="0.25"/>
+                            <!-- X marks (ordenes perdidas) -->
+                            <text x="150" cy="155" y="155" text-anchor="middle" font-size="14" font-weight="700" fill="var(--rojo-soft)" font-family="Montserrat" opacity="0.5">x</text>
+                            <text x="348" cy="155" y="138" text-anchor="middle" font-size="14" font-weight="700" fill="var(--rojo-soft)" font-family="Montserrat" opacity="0.5">x</text>
+
+                            <!-- Salida estrecha del cuello -->
+                            <path d="M210 205 C210 215, 220 225, 230 230 L270 230 C280 225, 290 215, 290 205" fill="rgba(146, 179, 214, 0.15)" stroke="var(--neutral-300)" stroke-width="1"/>
+
+                            <!-- Pocas entregas salen -->
+                            <rect x="200" y="240" width="100" height="35" rx="6" fill="var(--neutral-100)" stroke="var(--neutral-300)" stroke-width="1.5"/>
+                            <text x="250" y="262" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--azul-oscuro-100)" font-family="Montserrat">Pocas entregas</text>
+
+                            <!-- Solo 2 circulos salen -->
+                            <circle cx="235" cy="295" r="6" fill="var(--celeste-500)" opacity="0.4"/>
+                            <circle cx="265" cy="295" r="6" fill="var(--celeste-500)" opacity="0.4"/>
+
+                            <!-- Flecha indicadora de estrechamiento -->
+                            <line x1="155" y1="100" x2="190" y2="150" stroke="var(--rojo-soft)" stroke-width="1" stroke-dasharray="3 3" opacity="0.4"/>
+                            <line x1="345" y1="100" x2="310" y2="150" stroke="var(--rojo-soft)" stroke-width="1" stroke-dasharray="3 3" opacity="0.4"/>
+                        </svg>
+                    </div>
+                    <div class="bottleneck-text">
+                        <div class="label-emotion pain">TODO EST&Aacute; AUTOMATIZADO... MENOS LO QUE M&Aacute;S IMPORTA</div>
+                        <p>Tus ventas est&aacute;n automatizadas. Pagos integrados. Todo digital. Pero cuando llega el momento de entregar: asignaci&oacute;n manual, drivers que no aparecen, pedidos que se caen. Todo se frena en el mismo punto.</p>
+                        <div class="systems-list">
+                            <span class="tag">Asignaci&oacute;n manual</span>
+                            <span class="tag">Drivers no disponibles</span>
+                            <span class="tag">Pedidos sin completar</span>
+                            <span class="tag">Cero visibilidad</span>
+                        </div>
+                        <div class="highlight-box pain">No te cuentan las incidencias. No te cuentan las veces que fall&oacute;. Pero tu cliente s&iacute; las cuenta.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ SLIDE 4: SWITCH INTELIGENTE ============ -->
+        <div class="slide slide-content" data-slide="4">
+            <div class="slide-inner">
+                <div class="slide-header">
+                    <div class="accent"></div>
+                    <h2>La soluci&oacute;n</h2>
+                </div>
+                <div class="switch-container">
+                    <div class="switch-visual">
+                        <svg class="funnel-svg" viewBox="0 0 500 340" fill="none">
+                            <!-- Ordenes entrando (circulos arriba - misma cantidad) -->
+                            <circle cx="120" cy="18" r="7" fill="var(--celeste-300)" opacity="0.8"/>
+                            <circle cx="175" cy="14" r="7" fill="var(--celeste-300)" opacity="0.7"/>
+                            <circle cx="230" cy="18" r="7" fill="var(--celeste-300)" opacity="0.8"/>
+                            <circle cx="270" cy="14" r="7" fill="var(--celeste-300)" opacity="0.7"/>
+                            <circle cx="325" cy="18" r="7" fill="var(--celeste-300)" opacity="0.8"/>
+                            <circle cx="380" cy="14" r="7" fill="var(--celeste-300)" opacity="0.7"/>
+                            <text x="250" y="18" text-anchor="middle" font-size="9" font-weight="700" fill="var(--azul-oscuro-100)" font-family="Montserrat" opacity="0.6">DEMANDA POTENCIAL</text>
+
+                            <!-- Parte superior del embudo (ancha, igual que slide 3) -->
+                            <path d="M60 35 C60 35, 60 38, 60 42 L60 80 C60 80, 120 95, 210 100 L290 100 C380 95, 440 80, 440 80 L440 42 C440 38, 440 35, 440 35 Z" fill="var(--neutral-100)" stroke="var(--neutral-300)" stroke-width="1.5"/>
+                            <text x="250" y="72" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--azul-oscuro-300)" font-family="Montserrat">E-commerce | WhatsApp | POS | Apps</text>
+
+                            <!-- Transicion suave (se abre, no se cierra) -->
+                            <path d="M210 100 C200 110, 140 125, 110 135 L110 150 L390 150 L390 135 C360 125, 300 110, 290 100" fill="rgba(0, 184, 235, 0.06)" stroke="var(--celeste-500)" stroke-width="1" opacity="0.5"/>
+
+                            <!-- PICKER INTELLIGENCE LAYER (zona verde/celeste amplia) -->
+                            <rect x="100" y="150" width="300" height="55" rx="8" fill="rgba(0, 197, 137, 0.1)" stroke="var(--verde-500)" stroke-width="2.5"/>
+                            <text x="250" y="175" text-anchor="middle" font-size="10" font-weight="800" fill="var(--verde-500)" font-family="Montserrat" letter-spacing="0.08em">PICKER</text>
+                            <text x="250" y="193" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--verde-300)" font-family="Montserrat" letter-spacing="0.05em">INTELLIGENCE LAYER</text>
+
+                            <!-- Iconos de proveedores dentro de la capa -->
+                            <circle cx="145" cy="175" r="4" fill="var(--celeste-500)" opacity="0.4"/>
+                            <circle cx="190" cy="180" r="4" fill="var(--morado-500)" opacity="0.4"/>
+                            <circle cx="310" cy="180" r="4" fill="var(--celeste-500)" opacity="0.4"/>
+                            <circle cx="355" cy="175" r="4" fill="var(--morado-500)" opacity="0.4"/>
+
+                            <!-- Salida amplia (embudo abierto) -->
+                            <path d="M110 205 C120 215, 130 225, 110 230 L390 230 C370 225, 380 215, 390 205" fill="rgba(0, 197, 137, 0.06)" stroke="var(--verde-300)" stroke-width="1" opacity="0.5"/>
+
+                            <!-- Entregas completadas (ancho, exito) -->
+                            <rect x="100" y="240" width="300" height="35" rx="6" fill="rgba(0, 197, 137, 0.08)" stroke="var(--verde-500)" stroke-width="1.5"/>
+                            <text x="250" y="262" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--verde-500)" font-family="Montserrat">M&aacute;xima capacidad de entrega</text>
+
+                            <!-- Muchos circulos salen -->
+                            <circle cx="140" cy="295" r="6" fill="var(--verde-500)" opacity="0.5"/>
+                            <circle cx="185" cy="298" r="6" fill="var(--verde-500)" opacity="0.4"/>
+                            <circle cx="230" cy="295" r="6" fill="var(--verde-500)" opacity="0.5"/>
+                            <circle cx="270" cy="298" r="6" fill="var(--verde-500)" opacity="0.4"/>
+                            <circle cx="315" cy="295" r="6" fill="var(--verde-500)" opacity="0.5"/>
+                            <circle cx="360" cy="298" r="6" fill="var(--verde-500)" opacity="0.4"/>
+
+                            <!-- Lineas de flujo (no se estrechan) -->
+                            <line x1="110" y1="100" x2="105" y2="150" stroke="var(--verde-500)" stroke-width="1" stroke-dasharray="3 3" opacity="0.3"/>
+                            <line x1="390" y1="100" x2="395" y2="150" stroke="var(--verde-500)" stroke-width="1" stroke-dasharray="3 3" opacity="0.3"/>
+                        </svg>
+                    </div>
+                    <div class="switch-text">
+                        <div class="big-text">EL <span class="celeste">SWITCH</span> INTELIGENTE</div>
+                        <div class="sub-text">Nos conectamos entre todos tus sistemas y tus flotas. Cuando entra un pedido, buscamos en todos los proveedores al mismo tiempo. Si uno no responde, el siguiente entra en menos de 30 segundos.</div>
+                        <div class="switch-kpis">
+                            <div class="switch-kpi">
+                                <div class="num">x3</div>
+                                <div class="lbl">Capacidad de entrega</div>
+                            </div>
+                            <div class="switch-kpi">
+                                <div class="num">98%</div>
+                                <div class="lbl">Fulfillment rate</div>
+                            </div>
+                            <div class="switch-kpi">
+                                <div class="num">&lt;30s</div>
+                                <div class="lbl">Failover autom&aacute;tico</div>
+                            </div>
+                            <div class="switch-kpi">
+                                <div class="num">$0</div>
+                                <div class="lbl">CAPEX requerido</div>
+                            </div>
+                        </div>
+                        <div class="switch-quote">&ldquo;Pedidos de corta distancia los toma Rappi. Los de larga, tu flota propia. Y si ninguno responde, entra el siguiente. As&iacute; de simple.&rdquo;</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ SLIDE 5: D2C TRIANGLE ============ -->
+        <div class="slide slide-content" data-slide="5">
+            <div class="slide-inner">
+                <div class="slide-header">
+                    <div class="accent"></div>
+                    <h2>Picker en tu canal directo</h2>
+                </div>
+                <div class="d2c-container">
+                    <div class="d2c-visual">
+                        <svg class="triangle-svg" viewBox="0 0 400 380" fill="none">
+                            <circle cx="200" cy="195" r="145" stroke="var(--celeste-300)" stroke-width="2" stroke-dasharray="8 6" opacity="0.5"/>
+                            <circle cx="200" cy="195" r="60" fill="var(--celeste-500)"/>
+                            <text x="200" y="185" text-anchor="middle" font-size="12" font-weight="700" fill="white" font-family="Montserrat">TU LOG&Iacute;STICA</text>
+                            <text x="200" y="202" text-anchor="middle" font-size="12" font-weight="700" fill="white" font-family="Montserrat">CON</text>
+                            <text x="200" y="219" text-anchor="middle" font-size="14" font-weight="800" fill="white" font-family="Montserrat">PICKER</text>
+                            <circle cx="200" cy="50" r="42" fill="var(--celeste-500)"/>
+                            <text x="200" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="white" font-family="Montserrat">DISE&Ntilde;O</text>
+                            <circle cx="72" cy="320" r="42" fill="var(--celeste-500)"/>
+                            <text x="72" y="325" text-anchor="middle" font-size="11" font-weight="700" fill="white" font-family="Montserrat">MONITOREO</text>
+                            <circle cx="328" cy="320" r="42" fill="var(--celeste-500)"/>
+                            <text x="328" y="316" text-anchor="middle" font-size="10" font-weight="700" fill="white" font-family="Montserrat">ORQUESTA-</text>
+                            <text x="328" y="332" text-anchor="middle" font-size="10" font-weight="700" fill="white" font-family="Montserrat">CI&Oacute;N</text>
+                            <line x1="200" y1="92" x2="200" y2="135" stroke="var(--celeste-300)" stroke-width="2" opacity="0.4"/>
+                            <line x1="107" y1="290" x2="152" y2="248" stroke="var(--celeste-300)" stroke-width="2" opacity="0.4"/>
+                            <line x1="293" y1="290" x2="248" y2="248" stroke="var(--celeste-300)" stroke-width="2" opacity="0.4"/>
+                        </svg>
+                    </div>
+                    <div class="d2c-details">
+                        <div class="d2c-item">
+                            <h3>Dise&ntilde;o</h3>
+                            <p>Configuramos tu estrategia: reglas de despacho, zonas, proveedores por prioridad. Puedes llegar al extremo de decidir qu&eacute; proveedor atiende qu&eacute; tipo de pedido seg&uacute;n distancia, horario o costo.</p>
+                        </div>
+                        <div class="d2c-item green">
+                            <h3>Orquestaci&oacute;n</h3>
+                            <p>Cuando entra un pedido, buscamos en todos los proveedores al mismo tiempo. Le das ventaja a tu flota propia, y si no responde, entra el siguiente autom&aacute;ticamente.</p>
+                        </div>
+                        <div class="d2c-item purple">
+                            <h3>Monitoreo</h3>
+                            <p>Tracking en vivo, alertas predictivas con IA, y el log completo de cada pedido: c&oacute;mo interact&uacute;o el conductor, el cliente, y cada proveedor.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ SLIDE 6: DIVIDER ============ -->
+        <div class="slide slide-divider" data-slide="6">
+            <div class="divider-title">REALIDAD:<br>ALTERNATIVAS<br>LOG&Iacute;STICAS</div>
+            <div class="divider-subtitle">La parte econ&oacute;mica: por qu&eacute; se caen estos proyectos</div>
+            <div class="divider-line"></div>
+        </div>
+
+        <!-- ============ SLIDE 7: CHART BASE ============ -->
+        <div class="slide slide-content" data-slide="7">
+            <div class="slide-inner">
+                <div class="slide-header">
+                    <div class="accent"></div>
+                    <h2>&iquest;D&oacute;nde est&aacute;s parado hoy?</h2>
+                </div>
+                <div class="chart-layout">
+                    <div class="chart-area">
+                        <div class="scatter-chart" id="chart7">
+                            <div class="grid-line horizontal" style="top: 33%;"></div>
+                            <div class="grid-line horizontal" style="top: 66%;"></div>
+                            <div class="grid-line vertical" style="left: 33%;"></div>
+                            <div class="grid-line vertical" style="left: 66%;"></div>
+                            <span class="y-label">% FULFILLMENT</span>
+                            <span class="x-label">US$ / DELIVERY</span>
+                            <span class="axis-val y-top">100%</span>
+                            <span class="axis-val y-mid">90%</span>
+                            <span class="axis-val y-bot">85%</span>
+                            <span class="axis-val x-left">$1.90</span>
+                            <span class="axis-val x-right">$15</span>
+                            <!-- Shadow zones to hint where data lives -->
+                            <div class="zone zone-3pl" style="opacity:0;background:rgba(255,140,66,0.06);border:1.5px dashed rgba(255,140,66,0.2);"></div>
+                            <div class="zone zone-fleet" style="opacity:0;background:rgba(255,107,138,0.06);border:1.5px dashed rgba(255,107,138,0.2);"></div>
+                            <div class="zone zone-picker" style="opacity:0;background:rgba(0,197,137,0.06);border:1.5px dashed rgba(0,197,137,0.2);"></div>
+                            <!-- Ghost labels -->
+                            <div style="position:absolute;left:12%;bottom:28%;font-size:0.65rem;font-weight:600;color:rgba(255,140,66,0.4);opacity:0;transition:opacity 1.5s ease 1.2s;" class="ghost-label">3PL</div>
+                            <div style="position:absolute;right:16%;top:8%;font-size:0.65rem;font-weight:600;color:rgba(255,107,138,0.4);opacity:0;transition:opacity 1.5s ease 1.4s;" class="ghost-label">Flota propia</div>
+                            <div style="position:absolute;left:30%;top:10%;font-size:0.65rem;font-weight:600;color:rgba(0,197,137,0.4);opacity:0;transition:opacity 1.5s ease 1.6s;" class="ghost-label">?</div>
+                        </div>
+                    </div>
+                    <div class="chart-info">
+                        <div class="label-emotion neutral">PARA SIMPLIFICARLO TODO</div>
+                        <h3>Hay dos variables que determinan si tu canal directo sobrevive</h3>
+                        <ul>
+                            <li>Todo negocio de delivery en LATAM vive en alg&uacute;n punto de este gr&aacute;fico</li>
+                            <li>Tu posici&oacute;n determina si creces, escalas x5, o quiebras tu canal</li>
+                            <li>Solo hay 3 opciones: 3PL barato, flota propia, o algo completamente diferente</li>
+                        </ul>
+                        <div class="axis-defs">
+                            <div class="axis-def">
+                                <div class="def-title">US$ / Delivery</div>
+                                <div class="def-text">Costo unitario total: egresos fijos + variables dividido para pedidos completados</div>
+                            </div>
+                            <div class="axis-def">
+                                <div class="def-title">% Fulfillment</div>
+                                <div class="def-text">Pedidos entregados con &eacute;xito vs. solicitados. Lo que no te cuentan como incidencia.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ SLIDE 8: OPCION A - 3PL ============ -->
+        <div class="slide slide-content" data-slide="8">
+            <div class="slide-inner">
+                <div class="slide-header">
+                    <div class="accent" style="background: var(--naranja);"></div>
+                    <h2>Opci&oacute;n A: El enga&ntilde;o del 3PL m&aacute;s barato</h2>
+                </div>
+                <div class="chart-layout">
+                    <div class="chart-area">
+                        <div class="scatter-chart" id="chart8">
+                            <div class="grid-line horizontal" style="top: 33%;"></div>
+                            <div class="grid-line horizontal" style="top: 66%;"></div>
+                            <div class="grid-line vertical" style="left: 33%;"></div>
+                            <div class="grid-line vertical" style="left: 66%;"></div>
+                            <span class="y-label">% FULFILLMENT</span>
+                            <span class="x-label">US$ / DELIVERY</span>
+                            <span class="axis-val y-top">100%</span>
+                            <span class="axis-val y-mid">90%</span>
+                            <span class="axis-val y-bot">85%</span>
+                            <span class="axis-val x-left">$1.90</span>
+                            <span class="axis-val x-right">$15</span>
+                            <div class="zone zone-3pl"></div>
+                            <div class="data-point point-3pl"></div>
+                            <div class="data-point-label label-3pl">1 solo 3PL<br>US$ 2.10 | 90%</div>
+                        </div>
+                    </div>
+                    <div class="chart-info">
+                        <div class="label-emotion warning">PARECE UNA GANGA... HASTA QUE HACES LAS CUENTAS</div>
+                        <h3>Puede ser el mejor del mundo, pero no va a ser infinita la flota</h3>
+                        <ul>
+                            <li class="warning">Parece barato: US$ 1.90 por pedido. Pero el fulfillment real es 90%, no 100%</li>
+                            <li class="warning"><strong>No te cuentan las incidencias.</strong> Las veces que fall&oacute;, cuando qued&oacute; largo, los pedidos que nunca se completaron</li>
+                            <li class="warning">Sin diversificaci&oacute;n: las negociaciones son muy pesadas cuando solo tienes uno. Si falla, no tienes plan B</li>
+                            <li class="warning">Para cambiar proveedor en una zona, tienes que renegociar todo el contrato</li>
+                        </ul>
+                        <div class="callout warning-box">Con 200 pedidos/dia al 90% fulfillment, pierdes ~20 pedidos diarios. A $15 de ticket promedio = <strong>$300/dia en ventas que nunca vuelven.</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ SLIDE 9: OPCION B - FLOTA PROPIA ============ -->
+        <div class="slide slide-content" data-slide="9">
+            <div class="slide-inner">
+                <div class="slide-header">
+                    <div class="accent" style="background: var(--rojo-soft);"></div>
+                    <h2>Opci&oacute;n B: Flota propia &mdash; control total insostenible</h2>
+                </div>
+                <div class="chart-layout">
+                    <div class="chart-area">
+                        <div class="scatter-chart" id="chart9">
+                            <div class="grid-line horizontal" style="top: 33%;"></div>
+                            <div class="grid-line horizontal" style="top: 66%;"></div>
+                            <div class="grid-line vertical" style="left: 33%;"></div>
+                            <div class="grid-line vertical" style="left: 66%;"></div>
+                            <span class="y-label">% FULFILLMENT</span>
+                            <span class="x-label">US$ / DELIVERY</span>
+                            <span class="axis-val y-top">100%</span>
+                            <span class="axis-val y-mid">90%</span>
+                            <span class="axis-val y-bot">85%</span>
+                            <span class="axis-val x-left">$1.90</span>
+                            <span class="axis-val x-right">$15</span>
+                            <div class="zone zone-3pl"></div>
+                            <div class="zone zone-fleet"></div>
+                            <div class="data-point point-3pl" style="opacity:0.35;"></div>
+                            <div class="data-point-label label-3pl" style="font-size:0.6rem;">3PL</div>
+                            <div class="data-point point-fleet"></div>
+                            <div class="data-point-label label-fleet">Flota propia<br>US$ 9.50 | 99%</div>
+                        </div>
+                    </div>
+                    <div class="chart-info">
+                        <div class="label-emotion danger">&iquest;CONTROL? &iquest;O TRAMPA?</div>
+                        <h3>De CEO a gerente de conductores en 30 d&iacute;as</h3>
+                        <ul>
+                            <li class="danger">"100% fulfillment"... pero no puedes planificar la demanda. Es imposible.</li>
+                            <li class="danger">El segundo conductor hizo 20 pedidos y el primero hizo 100. El costo unitario se te trepa.</li>
+                            <li class="danger">$50,000 inversi&oacute;n inicial + $8,000/mes en costos fijos, hagas 50 o 200 pedidos</li>
+                            <li class="danger">120% rotaci&oacute;n anual. 40% capacidad ociosa. 3-6 meses para expandir a una nueva zona.</li>
+                        </ul>
+                        <div class="callout danger-box">Atrapado en tu propia inversi&oacute;n: pagas lo mismo en horas pico y en horas valle. Y cuando necesitas m&aacute;s conductores, tardas meses.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ SLIDE 10: DILEMA MORTAL ============ -->
+        <div class="slide slide-content" data-slide="10">
+            <div class="slide-inner">
+                <div class="slide-header">
+                    <div class="accent" style="background: var(--azul-oscuro-500);"></div>
+                    <h2>El dilema: dos opciones, los dos venenos</h2>
+                </div>
+                <div class="chart-layout">
+                    <div class="chart-area">
+                        <div class="scatter-chart" id="chart10">
+                            <div class="grid-line horizontal" style="top: 33%;"></div>
+                            <div class="grid-line horizontal" style="top: 66%;"></div>
+                            <div class="grid-line vertical" style="left: 33%;"></div>
+                            <div class="grid-line vertical" style="left: 66%;"></div>
+                            <span class="y-label">% FULFILLMENT</span>
+                            <span class="x-label">US$ / DELIVERY</span>
+                            <span class="axis-val y-top">100%</span>
+                            <span class="axis-val y-mid">90%</span>
+                            <span class="axis-val y-bot">85%</span>
+                            <span class="axis-val x-left">$1.90</span>
+                            <span class="axis-val x-right">$15</span>
+                            <div class="zone zone-3pl"></div>
+                            <div class="zone zone-fleet"></div>
+                            <div class="data-point point-3pl"></div>
+                            <div class="data-point-label label-3pl">3PL<br>90% | $2.10</div>
+                            <div class="data-point point-fleet"></div>
+                            <div class="data-point-label label-fleet">Flota<br>99% | $9.50</div>
+                            <!-- Ping pong SVG -->
+                            <svg class="arrow-svg" id="arrowPingPong" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                <line x1="15" y1="65" x2="60" y2="10" stroke="var(--azul-oscuro-100)" stroke-width="0.4" stroke-dasharray="2 1.5" opacity="0.6"/>
+                                <circle class="ping-pong-dot" id="ppDot" cx="15" cy="65" r="2.5" style="--dx: 45px; --dy: -55px;"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="chart-info">
+                        <div class="label-emotion danger">PERDER PEDIDOS O QUEMAR DINERO</div>
+                        <h3>El mercado te obliga a elegir entre dos venenos</h3>
+                        <ul>
+                            <li class="danger">&iquest;Quieres ganar control? Pierdes dinero con la flota propia</li>
+                            <li class="danger">&iquest;Quieres bajar costo? Pierdes pedidos con un solo 3PL</li>
+                            <li class="danger">Ambas garantizan estancamiento. Por eso la mayor&iacute;a no logra escalar su canal directo.</li>
+                        </ul>
+                        <div class="dilema-arrows">
+                            <div class="dilema-arrow ab">A &rarr; B<br><span style="font-weight:500;font-size:0.78rem;">Ganar control = Perder dinero</span></div>
+                            <div class="dilema-arrow ba">B &rarr; A<br><span style="font-weight:500;font-size:0.78rem;">Bajar costo = Perder pedidos</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ SLIDE 11: PICKER SWEET SPOT ============ -->
+        <div class="slide slide-content" data-slide="11">
+            <div class="slide-inner">
+                <div class="slide-header">
+                    <div class="accent" style="background: var(--verde-500);"></div>
+                    <h2>Picker: la posici&oacute;n ganadora</h2>
+                </div>
+                <div class="chart-layout">
+                    <div class="chart-area">
+                        <div class="scatter-chart" id="chart11">
+                            <div class="grid-line horizontal" style="top: 33%;"></div>
+                            <div class="grid-line horizontal" style="top: 66%;"></div>
+                            <div class="grid-line vertical" style="left: 33%;"></div>
+                            <div class="grid-line vertical" style="left: 66%;"></div>
+                            <span class="y-label">% FULFILLMENT</span>
+                            <span class="x-label">US$ / DELIVERY</span>
+                            <span class="axis-val y-top">100%</span>
+                            <span class="axis-val y-mid">90%</span>
+                            <span class="axis-val y-bot">85%</span>
+                            <span class="axis-val x-left">$1.90</span>
+                            <span class="axis-val x-right">$15</span>
+                            <div class="zone zone-3pl faded"></div>
+                            <div class="zone zone-fleet faded"></div>
+                            <div class="zone zone-picker"></div>
+                            <div class="data-point point-3pl faded"></div>
+                            <div class="data-point-label label-3pl faded">3PL</div>
+                            <div class="data-point point-fleet faded"></div>
+                            <div class="data-point-label label-fleet faded">Flota</div>
+                            <div class="data-point point-picker picker-glow"></div>
+                            <div class="data-point-label label-picker">Picker<br>Flota Hibrida<br>US$ 3.75 | 98%</div>
+                        </div>
+                    </div>
+                    <div class="chart-info">
+                        <div class="label-emotion success">UN PARADIGMA DIFERENTE</div>
+                        <h3>No es un punto medio. Es una flota h&iacute;brida.</h3>
+                        <ul>
+                            <li class="success"><strong>98% fulfillment</strong> &mdash; mejor que flota propia, sin el costo</li>
+                            <li class="success"><strong>US$ 3.75/delivery</strong> &mdash; fracci&oacute;n del costo de flota propia</li>
+                            <li class="success">Prioriza tu flota propia, dale 5 min de ventaja. Si no responde, entra Uber, Rappi, o el que siga.</li>
+                            <li class="success">Ning&uacute;n 3PL te va a decir &ldquo;ten tu flota y tenme a m&iacute;&rdquo;. Nosotros s&iacute;.</li>
+                        </ul>
+                        <div class="features-grid">
+                            <div class="feature-item">
+                                <div class="feature-icon celeste">&#9889;</div>
+                                <div class="f-text">7 providers simultaneos</div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon verde">&#8634;</div>
+                                <div class="f-text">Failover &lt;30 segundos</div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon morado">&#9881;</div>
+                                <div class="f-text">Inspector AI predictivo</div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon azul">$0</div>
+                                <div class="f-text">Zero CAPEX</div>
+                            </div>
+                        </div>
+                        <div class="case-study">
+                            <div class="case-icon">&#10003;</div>
+                            <div class="case-text">Una cadena en LATAM ten&iacute;a <strong>30 conductores</strong>. Con Picker, baj&oacute; a <strong>12</strong> y ahora hace <strong>3x m&aacute;s pedidos</strong>. N&uacute;meros reales.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ SLIDE 12: ROI + CTA ============ -->
+        <div class="slide slide-cta" data-slide="12">
+            <div class="cta-title">Escala tu delivery<br>optimizando costos</div>
+            <div class="cover-divider" style="margin:28px auto;"></div>
+            <a class="cta-button" href="https://wa.me/593994348328?text=Hola%20Antonio%2C%20me%20interesa%20saber%20m%C3%A1s%20sobre%20Picker" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                Hablemos por WhatsApp
+            </a>
+            <div class="cta-social-proof">900+ negocios en 7 pa&iacute;ses ya operan con Picker</div>
+        </div>
+
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-controls">
+        <button class="nav-btn" id="prevBtn" onclick="prevSlide()">&#8592;</button>
+        <button class="nav-btn" id="nextBtn" onclick="nextSlide()">&#8594;</button>
+    </div>
+    <div class="slide-dots" id="slideDots"></div>
+    <div class="slide-number" id="slideNumber">1 / 12</div>
+    <div class="keyboard-hint" id="keyboardHint">Usa las flechas del teclado o arrastra para navegar</div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+
+        // Dots
+        const dotsContainer = document.getElementById('slideDots');
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'dot' + (i === 0 ? ' active' : '');
+            dot.onclick = () => goToSlide(i);
+            dotsContainer.appendChild(dot);
+        }
+
+        const animatedSlides = new Set();
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    slide.scrollTop = 0;
+                } else if (index < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+
+            document.querySelectorAll('.dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+
+            document.getElementById('slideNumber').textContent = `${currentSlide + 1} / ${totalSlides}`;
+
+            const slideNum = document.getElementById('slideNumber');
+            const isLight = slides[currentSlide].classList.contains('slide-content');
+            slideNum.style.color = isLight ? 'rgba(74, 91, 136, 0.5)' : 'rgba(255,255,255,0.5)';
+
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+
+            animateChartSlide(currentSlide);
+        }
+
+        function animateChartSlide(idx) {
+            if (animatedSlides.has(idx)) return;
+            animatedSlides.add(idx);
+
+            const el = slides[idx];
+            const d = 300;
+
+            // Grid lines first
+            setTimeout(() => {
+                el.querySelectorAll('.grid-line').forEach((g, i) => {
+                    setTimeout(() => g.classList.add('visible'), i * 120);
+                });
+            }, d);
+
+            // Ghost zones and labels for slide 7 (idx 6)
+            if (idx === 6) {
+                setTimeout(() => {
+                    el.querySelectorAll('.zone').forEach((z, i) => {
+                        setTimeout(() => { z.style.opacity = '1'; z.style.transform = 'scale(1)'; }, i * 300);
+                    });
+                    el.querySelectorAll('.ghost-label').forEach((l, i) => {
+                        setTimeout(() => { l.style.opacity = '1'; }, i * 300);
+                    });
+                }, d + 800);
+            }
+
+            // Zones
+            setTimeout(() => {
+                el.querySelectorAll('.zone:not(.faded)').forEach((z, i) => {
+                    setTimeout(() => z.classList.add('visible'), i * 200);
+                });
+                // Faded zones appear faster
+                el.querySelectorAll('.zone.faded').forEach(z => z.classList.add('visible'));
+            }, d + 400);
+
+            // Data points
+            setTimeout(() => {
+                el.querySelectorAll('.data-point:not(.faded)').forEach((p, i) => {
+                    setTimeout(() => p.classList.add('visible'), i * 250);
+                });
+                el.querySelectorAll('.data-point.faded').forEach(p => {
+                    p.style.opacity = '0.3';
+                    p.style.transform = 'translate(-50%, 50%) scale(1)';
+                });
+            }, d + 700);
+
+            // Labels
+            setTimeout(() => {
+                el.querySelectorAll('.data-point-label:not(.faded)').forEach((l, i) => {
+                    setTimeout(() => l.classList.add('visible'), i * 200);
+                });
+                el.querySelectorAll('.data-point-label.faded').forEach(l => {
+                    l.style.opacity = '0.2';
+                });
+            }, d + 1000);
+
+            // Arrows + ping pong
+            setTimeout(() => {
+                el.querySelectorAll('.arrow-svg').forEach(a => {
+                    a.classList.add('visible');
+                    const dot = a.querySelector('.ping-pong-dot');
+                    if (dot) setTimeout(() => dot.classList.add('animate'), 300);
+                });
+            }, d + 1200);
+
+            // Count-up for ROI slide (slide 12, index 11)
+            if (idx === 11) {
+                setTimeout(() => {
+                    el.querySelectorAll('.saving[data-target]').forEach((el, i) => {
+                        setTimeout(() => countUp(el), i * 200);
+                    });
+                }, d + 500);
+            }
+        }
+
+        function countUp(el) {
+            const target = parseInt(el.dataset.target);
+            const duration = 1200;
+            const start = performance.now();
+
+            function tick(now) {
+                const elapsed = now - start;
+                const progress = Math.min(elapsed / duration, 1);
+                // Ease out cubic
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.round(target * eased);
+                el.textContent = '+$' + current.toLocaleString('en-US');
+                if (progress < 1) requestAnimationFrame(tick);
+            }
+
+            requestAnimationFrame(tick);
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) { currentSlide++; updateSlide(); }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) { currentSlide--; updateSlide(); }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateSlide();
+        }
+
+        // Keyboard
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+            else if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }
+            else if (e.key === 'End') { e.preventDefault(); goToSlide(totalSlides - 1); }
+        });
+
+        // Touch & Mouse swipe
+        let startX = 0, startY = 0, endX = 0, endY = 0, isDragging = false;
+
+        document.addEventListener('touchstart', (e) => {
+            startX = e.changedTouches[0].screenX;
+            startY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            endX = e.changedTouches[0].screenX;
+            endY = e.changedTouches[0].screenY;
+            handleSwipe();
+        }, { passive: true });
+
+        document.addEventListener('mousedown', (e) => {
+            if (e.target.closest('.nav-btn, .dot, .nav-controls, .slide-dots, a, button')) return;
+            isDragging = true;
+            startX = e.screenX;
+            startY = e.screenY;
+            document.body.style.cursor = 'grabbing';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            e.preventDefault();
+        });
+
+        document.addEventListener('mouseup', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            endX = e.screenX;
+            endY = e.screenY;
+            document.body.style.cursor = '';
+            handleSwipe();
+        });
+
+        document.addEventListener('mouseleave', () => {
+            if (isDragging) { isDragging = false; document.body.style.cursor = ''; }
+        });
+
+        function handleSwipe() {
+            const hDiff = startX - endX;
+            const vDiff = Math.abs(startY - endY);
+            if (vDiff > 100) return;
+            if (hDiff > 80) nextSlide();
+            else if (hDiff < -80) prevSlide();
+        }
+
+        // Hint
+        setTimeout(() => {
+            const hint = document.getElementById('keyboardHint');
+            hint.classList.add('show');
+            setTimeout(() => hint.classList.remove('show'), 4000);
+        }, 1000);
+
+        updateSlide();
+    </script>
+</body>
+</html>
